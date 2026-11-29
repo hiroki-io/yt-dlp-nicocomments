@@ -3,7 +3,7 @@ import math
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from yt_dlp.networking.exceptions import HTTPError, RequestError
@@ -118,7 +118,7 @@ def fetch_comments(
     to_screen: Callable[[str], None] = lambda _: None,
     report_warning: Callable[[str], None] = lambda _: None,
 ) -> tuple[VideoComments, RawComments]:
-    fetched_at = datetime.now(timezone.utc)
+    fetched_at = datetime.now(UTC)
     comment = fetch_comment_data(ydl, video_id, language)
     threads = fetch_threads(ydl, comment)
     if min_comments != 0:
@@ -197,7 +197,7 @@ def fetch_past_threads(
         # A page goes further back for a thread with few comments, so the next page starts at the latest of the
         # oldest times of the threads. The API includes the second of "when", so pages can repeat comments.
         next_when = max(oldest_of_threads)
-        reached = datetime.fromtimestamp(next_when, timezone.utc).isoformat()
+        reached = datetime.fromtimestamp(next_when, UTC).isoformat()
         count = f"{loaded}/{min_comments}" if min_comments else loaded
         to_screen(f"Loaded past comments back to {reached} (page {page}, {count} comments)")
         when = next_when if next_when < when else when - 1

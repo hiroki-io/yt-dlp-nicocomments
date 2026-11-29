@@ -7,7 +7,6 @@ import math
 import shutil
 import struct
 import subprocess
-import sys
 import tempfile
 import unicodedata
 from collections.abc import Callable, Iterable
@@ -29,10 +28,7 @@ from .font_files import (
 )
 
 if TYPE_CHECKING:
-    if sys.version_info >= (3, 11):
-        from importlib.resources.abc import Traversable
-    else:
-        from importlib.abc import Traversable
+    from importlib.resources.abc import Traversable
 
 # Chromium on Linux synthesizes bold for the fallback faces of the CSS weight 600 that defont uses.
 SYNTHETIC_BOLD_KEYS: set[FontKey] = {"defont"}

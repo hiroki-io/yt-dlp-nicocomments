@@ -1,5 +1,4 @@
 import os
-import sys
 import tempfile
 import weakref
 from collections.abc import Callable, Iterable
@@ -15,10 +14,7 @@ from .font_files import FontFile, add_font_chars
 from .fonts import FontError, bundled_font_path, font_data_directory, font_subsetter
 
 if TYPE_CHECKING:
-    if sys.version_info >= (3, 11):
-        from importlib.resources.abc import Traversable
-    else:
-        from importlib.abc import Traversable
+    from importlib.resources.abc import Traversable
 
 EMBEDDING_KEY = "__nicocomments_embedding"
 JSON_SUBTITLES_KEY = "__nicocomments_json_subtitles"

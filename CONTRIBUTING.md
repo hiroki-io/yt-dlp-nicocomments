@@ -39,7 +39,7 @@ After changing `[build-system]` in `pyproject.toml`, update
 `build-requirements/requirements.in` and run this in `build-requirements`:
 
 ```sh
-uv pip compile requirements.in --universal --python-version 3.10 --generate-hashes --output-file requirements.txt
+uv pip compile requirements.in --universal --python-version 3.11 --generate-hashes --output-file requirements.txt
 ```
 
 ## Drift checks

@@ -1,6 +1,6 @@
 import json
 import optparse
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from conftest import FakeDownloader, logged_in
@@ -17,7 +17,7 @@ from yt_dlp_plugins.postprocessor._nicocomments.attachments import (
 from yt_dlp_plugins.postprocessor._nicocomments.comments import CommentLayer, VideoComments
 from yt_dlp_plugins.postprocessor.nicocomments import NicoCommentsPP
 
-NOW = datetime(2026, 10, 9, tzinfo=timezone.utc)
+NOW = datetime(2026, 10, 9, tzinfo=UTC)
 
 
 def video_info(**fields):

@@ -1,7 +1,7 @@
 import http.cookiejar
 import io
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from conftest import FakeDownloader, logged_in
@@ -488,7 +488,7 @@ def test_raw_json_drops_the_values_of_the_viewer():
         "threads": [{"id": 2, "forkLabel": "main", "threadkey": "secret"}],
     }
     threads = [{"id": "2", "fork": "main", "comments": [{"id": "a", "no": 1, "isMyPost": True, "nicoruId": "n"}]}]
-    raw = RawComments(comment, threads, datetime(2026, 10, 9, tzinfo=timezone.utc))
+    raw = RawComments(comment, threads, datetime(2026, 10, 9, tzinfo=UTC))
     assert json.loads(raw.to_json("sm9", "ja")) == {
         "videoId": "sm9",
         "language": "ja",
