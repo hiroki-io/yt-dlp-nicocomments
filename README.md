@@ -7,18 +7,21 @@ Niconico comments to an ASS subtitle track.
 
 ## Install
 
-If yt-dlp is installed with uv or pip, install the plugin in the same
-environment:
+### uv
 
 ```sh
 uv tool install yt-dlp --with yt-dlp-nicocomments
 ```
 
+### pip
+
 ```sh
 pip install -U yt-dlp-nicocomments
 ```
 
-If you use the yt-dlp executable, download the `.whl` file from the
+### yt-dlp executable
+
+Download the `.whl` file from the
 [latest release](https://github.com/hiroki-io/yt-dlp-nicocomments/releases/latest)
 and put it in a yt-dlp plugin directory:
 
@@ -27,17 +30,12 @@ and put it in a yt-dlp plugin directory:
 | macOS, Linux | `~/.config/yt-dlp/plugins/` |
 | Windows      | `%APPDATA%\yt-dlp\plugins\` |
 
-To make sure that the release workflow of this repository built the file, run:
+Then install [fontTools](https://github.com/fonttools/fonttools) (used for font
+subsetting):
 
 ```sh
-gh attestation verify yt_dlp_nicocomments-*.whl -R hiroki-io/yt-dlp-nicocomments
+pipx install fonttools
 ```
-
-The yt-dlp executable cannot load fontTools from the plugin directory. To attach
-smaller fonts (see
-[docs/fonts.md](https://github.com/hiroki-io/yt-dlp-nicocomments/blob/main/docs/fonts.md)),
-install fontTools so that the `pyftsubset` command is on `PATH`, for example
-with `brew install fonttools` or `pipx install fonttools`.
 
 ## Usage
 
