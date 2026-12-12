@@ -93,6 +93,9 @@ local function fonts_directory()
         return options.fonts_dir
     end
     local bundled = utils.join_path(script_directory, "yt_dlp_plugins/postprocessor/_nicocomments/font_data")
+    if script_directory:find("_nicocomments[/\\]mpv[/\\]?$") then
+        bundled = utils.join_path(script_directory, "../font_data")
+    end
     local info = utils.file_info(bundled)
     return info and info.is_dir and bundled or nil
 end

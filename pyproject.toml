@@ -27,6 +27,9 @@ classifiers = [
 ]
 dependencies = ["fonttools>=4.65.0"]
 
+[project.scripts]
+nicocomments-play = "yt_dlp_plugins.postprocessor._nicocomments.play:main"
+
 [project.urls]
 Homepage = "https://github.com/hiroki-io/yt-dlp-nicocomments"
 Issues = "https://github.com/hiroki-io/yt-dlp-nicocomments/issues"
@@ -39,12 +42,16 @@ dev = ["pillow", "pyright", "pytest", "ruff", "yt-dlp"]
 source = "vcs"
 
 [tool.hatch.build.targets.sdist]
-include = ["/yt_dlp_plugins", "/tests", "/tools/drift/official.json", "/tools/font_data.py", "/hatch_build.py"]
+include = ["/yt_dlp_plugins", "/nicocomments-*.lua", "/tests", "/tools/drift/official.json", "/tools/font_data.py", "/hatch_build.py"]
 
 [tool.hatch.build.hooks.custom]
 
 [tool.hatch.build.targets.wheel]
 packages = ["yt_dlp_plugins"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"nicocomments-display-fps.lua" = "yt_dlp_plugins/postprocessor/_nicocomments/mpv/nicocomments-display-fps.lua"
+"nicocomments-url.lua" = "yt_dlp_plugins/postprocessor/_nicocomments/mpv/nicocomments-url.lua"
 
 [tool.uv]
 cache-keys = [

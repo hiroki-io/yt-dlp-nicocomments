@@ -1,9 +1,9 @@
 # mpv scripts
 
-The repository has two mpv scripts and launcher scripts that run mpv with them.
-They are not part of the package. To get them, clone the repository, or open
-each file below and select **Download raw file**. Keep the files in one
-directory.
+The package includes two mpv scripts and the `nicocomments-play` command that
+runs mpv with them. With the yt-dlp executable, or to load the scripts in
+another way, get the files below: clone the repository, or open each file and
+select **Download raw file**. Keep the files in one directory.
 
 | Script                                                            | Purpose                                               |
 | ----------------------------------------------------------------- | ----------------------------------------------------- |
@@ -14,9 +14,19 @@ directory.
 
 ## Launcher scripts
 
-`nicocomments-play.sh` runs mpv with `nicocomments-display-fps.lua`,
-`nicocomments-url.lua`, and `--video-sync=display-resample`, and passes its
-arguments to mpv. Put it in the same directory as the two Lua scripts:
+`nicocomments-play` runs mpv with the two Lua scripts and
+`--video-sync=display-resample`, and passes its arguments to mpv. It also sets
+up the fonts and the yt-dlp of the package for [Play a URL](#play-a-url):
+
+```sh
+nicocomments-play video.mkv
+nicocomments-play https://www.nicovideo.jp/watch/sm9
+```
+
+With the yt-dlp executable, `nicocomments-play.sh` runs mpv with
+`nicocomments-display-fps.lua`, `nicocomments-url.lua`, and
+`--video-sync=display-resample`, and passes its arguments to mpv. Put it in the
+same directory as the two Lua scripts:
 
 ```sh
 chmod +x nicocomments-play.sh
@@ -30,8 +40,8 @@ On Windows, use `nicocomments-play.bat` in the same way:
 nicocomments-play.bat video.mkv
 ```
 
-To play a URL, the plugin and the fonts must be set up as described in
-[Play a URL](#play-a-url).
+To play a URL with these scripts, the plugin and the fonts must be set up as
+described in [Play a URL](#play-a-url).
 
 ## Smooth scrolling
 

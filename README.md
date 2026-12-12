@@ -8,7 +8,7 @@ Niconico comments to an ASS subtitle track.
 ### uv
 
 ```sh
-uv tool install yt-dlp --with yt-dlp-nicocomments
+uv tool install yt-dlp --with-executables-from yt-dlp-nicocomments
 ```
 
 ### pip
@@ -111,15 +111,17 @@ FFmpeg encodes the video again, so this takes time and lowers the quality.
 
 ## Play in mpv
 
-The launcher scripts in the repository run mpv with smooth scrolling comments,
-and can play a Niconico URL without saving the video (see
-[docs/mpv.md](https://github.com/hiroki-io/yt-dlp-nicocomments/blob/main/docs/mpv.md)
-for setup):
+`nicocomments-play` runs mpv with smooth scrolling comments, and can play a
+Niconico URL without saving the video:
 
 ```sh
-./nicocomments-play.sh video.mkv
-./nicocomments-play.sh https://www.nicovideo.jp/watch/sm9
+nicocomments-play video.mkv
+nicocomments-play https://www.nicovideo.jp/watch/sm9
 ```
+
+With the yt-dlp executable, use the launcher scripts in the repository instead
+(see
+[docs/mpv.md](https://github.com/hiroki-io/yt-dlp-nicocomments/blob/main/docs/mpv.md)).
 
 ## Fonts
 
