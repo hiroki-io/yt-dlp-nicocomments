@@ -42,66 +42,56 @@ yt-dlp --embed-subs --use-postprocessor "NicoComments:when=video" \
   https://www.nicovideo.jp/watch/sm9
 ```
 
-`when=video` is necessary because the plugin must run before yt-dlp writes the
-subtitles.
-
-### Options
-
-Options are passed after the postprocessor name (`NicoComments:`), separated by
-semicolons:
+Separate options with semicolons after `NicoComments:`:
 
 ```sh
 --use-postprocessor "NicoComments:when=video;lang=ja,en;nglevel=high"
 ```
 
-| Option         | Values                                   | Default  | Description                                                                                                                         |
-| -------------- | ---------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `lang`         | `ja`, `en`, or `zh`, separated by commas | `ja`     | Comment languages. Each language becomes a separate subtitle track.                                                                 |
-| `comments`     | A number of comments, or `all`           | `0`      | Minimum number of comments per language (see [Past comments](#past-comments)). With `0`, the plugin loads only the recent comments. |
-| `nglevel`      | `high`, `medium`, `low`, or `none`       | `medium` | Hide comments that many users added to their NG lists. `high` hides the most comments.                                              |
-| `opacity`      | A number from `0` to `1`                 | `1`      | Comment opacity                                                                                                                     |
-| `writejson`    | `true` or `false`                        | `false`  | Write comments to a JSON file                                                                                                       |
-| `defaulttrack` | `true` or `false`                        | `true`   | Mark the subtitle track of the first comment language as default                                                                    |
-| `embedfonts`   | `true` or `false`                        | `true`   | Attach the fonts to the video file when `--embed-subs` is used                                                                      |
+### Alias
 
-### Shortcut
-
-To shorten the command, define an alias in the yt-dlp configuration file
-`~/.config/yt-dlp/config`:
+You can define an alias for the plugin in `~/.config/yt-dlp/config`:
 
 ```text
 --alias --nico "--embed-subs --use-postprocessor NicoComments:when=video"
 ```
 
-Then use the alias instead of the options:
+Then invoke the plugin with the alias:
 
 ```sh
 yt-dlp --nico https://www.nicovideo.jp/watch/sm9
 ```
 
-### Save only the comment track
+## Options
 
-To save the comment track as an ASS file without the video, use `--write-subs`
-and `--skip-download`:
+| Option         | Values                                   | Default  | Description                                       |
+| -------------- | ---------------------------------------- | -------- | ------------------------------------------------- |
+| `lang`         | `ja`, `en`, or `zh`, separated by commas | `ja`     | Comment languages                                 |
+| `comments`     | A number of comments, or `all`           | `0`      | Minimum comments per language (`0` = recent only) |
+| `nglevel`      | `high`, `medium`, `low`, or `none`       | `medium` | Hide comments many users NG'd (`high` hides most) |
+| `opacity`      | A number from `0` to `1`                 | `1`      | Comment opacity                                   |
+| `writejson`    | `true` or `false`                        | `false`  | Write comments to a JSON file                     |
+| `defaulttrack` | `true` or `false`                        | `true`   | Mark the first comment track as default           |
+| `embedfonts`   | `true` or `false`                        | `true`   | Attach the fonts with `--embed-subs`              |
+
+## Examples
+
+### Download the ASS file
 
 ```sh
 yt-dlp --skip-download --write-subs --use-postprocessor "NicoComments:when=video" \
   https://www.nicovideo.jp/watch/sm9
 ```
 
-The ASS file does not contain the fonts, so install the font files linked in
+The ASS file does not contain the fonts. Install the fonts listed in
 [docs/fonts.md](https://github.com/hiroki-io/yt-dlp-nicocomments/blob/main/docs/fonts.md)
 on the computer that plays it.
 
 ### Past comments
 
-The comment API returns only the recent comments of a video. When these comments
-are fewer than `comments`, the plugin loads older comments until it has at least
-that many comments for each language, or until no older comments are left.
-`comments=all` loads all past comments.
-
-Fetching past comments requires a free Niconico account. Pass your cookies to
-yt-dlp, for example with `--cookies-from-browser`:
+If the recent comments are fewer than `comments`, the plugin fetches past
+comments until it has that many per language or none are left (`comments=all`
+fetches all). Fetching past comments requires a free Niconico account:
 
 ```sh
 yt-dlp --cookies-from-browser chrome --embed-subs \
@@ -111,8 +101,7 @@ yt-dlp --cookies-from-browser chrome --embed-subs \
 
 ### Burn the comments into the video
 
-To burn the comment track into the video, run this command with an FFmpeg build
-that includes libass:
+With an FFmpeg build that includes libass:
 
 ```sh
 ffmpeg -i video.mkv -vf subtitles=video.mkv -c:a copy video-burned.mp4
@@ -122,33 +111,23 @@ FFmpeg encodes the video again, so this takes time and lowers the quality.
 
 ## Play in mpv
 
-The launcher scripts in the repository run mpv so that the comments scroll
-smoothly. They can also play a Niconico URL with its comments without saving the
-video. See
+The launcher scripts in the repository run mpv with smooth scrolling comments,
+and can play a Niconico URL without saving the video (see
 [docs/mpv.md](https://github.com/hiroki-io/yt-dlp-nicocomments/blob/main/docs/mpv.md)
-for the setup, including Windows and IINA. After you set up the launcher
-scripts, run:
+for setup):
 
 ```sh
 ./nicocomments-play.sh video.mkv
 ./nicocomments-play.sh https://www.nicovideo.jp/watch/sm9
 ```
 
-On Windows, use `nicocomments-play.bat` in the same way:
-
-```bat
-nicocomments-play.bat video.mkv
-```
-
 ## Fonts
 
 The package includes Noto fonts under the SIL Open Font License 1.1. With
 `--embed-subs`, the plugin saves the video as an MKV file and attaches the fonts
-to it (unless `embedfonts=false`). See
-[docs/fonts.md](https://github.com/hiroki-io/yt-dlp-nicocomments/blob/main/docs/fonts.md)
-for the list of fonts.
+to it (unless `embedfonts=false`).
 
-## Trademarks
+## Disclaimer
 
 Niconico is a trademark or registered trademark of DWANGO Co., Ltd. This project
 is not affiliated with or endorsed by DWANGO Co., Ltd.
