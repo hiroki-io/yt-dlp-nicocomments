@@ -68,6 +68,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       REQUIRE_LIBASS: "1"
+      REQUIRE_MPV: ${{ matrix.os == 'ubuntu-latest' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -75,11 +76,11 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install FFmpeg
+      - name: Install FFmpeg and mpv
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          sudo apt-get install -y --no-install-recommends ffmpeg mpv
       - name: Install FFmpeg
         if: runner.os == 'macOS'
         run: |
