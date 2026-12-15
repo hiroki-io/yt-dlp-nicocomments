@@ -270,5 +270,5 @@ def check_past_page_error(error: CommentAPIError) -> None:
 def api_error_code(error: HTTPError) -> str | None:
     try:
         return json.loads(error.response.read())["meta"]["errorCode"]
-    except (AttributeError, KeyError, TypeError, ValueError, OSError):
+    except (AttributeError, KeyError, TypeError, ValueError, OSError, RequestError):
         return None

@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 import pytest
 from conftest import FakeDownloader, logged_in
 from yt_dlp.networking import Response
-from yt_dlp.networking.exceptions import HTTPError, TransportError
+from yt_dlp.networking.exceptions import HTTPError, IncompleteRead, TransportError
 
 from yt_dlp_plugins.postprocessor._nicocomments import api
 from yt_dlp_plugins.postprocessor._nicocomments.api import (
@@ -410,6 +410,20 @@ def test_expired_thread_key_is_renewed_from_the_watch_api():
     past_threads(ydl, None)
     assert [json.loads(ydl.requests[i].data)["threadKey"] for i in (0, 2)] == ["key", "new key"]
     assert "/api/watch/v3/sm9?" in ydl.requests[1].url
+
+
+def test_thread_key_is_renewed_when_the_error_response_cannot_be_read(monkeypatch):
+    def fail():
+        raise IncompleteRead(1)
+
+    error = http_error(400)
+    monkeypatch.setattr(error.response, "read", fail)
+    page = threads_response(raw_comment("a", 1, "1970-01-01T00:10:00+00:00"))
+    ydl = logged_in(FakeDownloader([error, watch_api(), page]))
+    warnings: list[str] = []
+    threads = past_threads(ydl, 1, warnings=warnings)
+    assert [raw["no"] for raw in threads[0]["comments"]] == [1]
+    assert warnings == []
 
 
 def test_past_pages_without_a_login_are_stopped_with_a_warning():
