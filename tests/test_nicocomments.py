@@ -340,6 +340,44 @@ def test_each_postprocessor_saves_its_comment_tracks(fake_fonts_and_comments, us
 
 
 @pytest.mark.parametrize(
+    ("langs", "expected"),
+    [
+        (("ja", "en"), ["ja-comments", "en-comments", "en"]),
+        (("ja,en", "en"), ["ja-comments", "en-comments", "en"]),
+        (("en", "ja,en"), ["en-comments", "ja-comments", "en"]),
+    ],
+)
+def test_comment_tracks_follow_the_order_of_the_postprocessors(fake_fonts_and_comments, langs, expected):
+    ydl = downloader()
+    info = video_info(requested_subtitles={"en": {"ext": "vtt"}})
+    for lang in langs:
+        NicoCommentsPP(ydl, lang=lang).run(info)
+    assert list(info["requested_subtitles"]) == expected
+
+
+def test_later_postprocessor_replaces_the_comments_of_the_same_language(fake_fonts_and_comments, monkeypatch):
+    monkeypatch.setattr(nicocomments, "build_ass", lambda layers, width, height, opacity, language: (str(opacity), {}))
+    ydl = downloader()
+    info = video_info()
+    NicoCommentsPP(ydl, lang="ja,en", opacity="1", writejson="true").run(info)
+    NicoCommentsPP(ydl, lang="ja", opacity="0.5", defaulttrack="false").run(info)
+    assert {
+        key: subtitle["data"] for key, subtitle in info["requested_subtitles"].items() if key[2:] == "-comments"
+    } == {
+        "ja-comments": "0.5",
+        "en-comments": "1.0",
+    }
+    assert "ja-comments-raw" not in info["requested_subtitles"]
+    assert "en-comments-raw" in info["requested_subtitles"]
+    assert [(embedding.track_names, embedding.default) for embedding in info[EMBEDDING_KEY]] == [
+        ({"English comments"}, True),
+        ({"Japanese comments"}, False),
+    ]
+    NicoCommentsPP(ydl, lang="en", defaulttrack="false").run(info)
+    assert not any(embedding.default for embedding in info[EMBEDDING_KEY])
+
+
+@pytest.mark.parametrize(
     "fields",
     [
         {"filepath": "video.mp4"},

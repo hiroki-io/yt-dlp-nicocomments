@@ -1,3 +1,4 @@
+import dataclasses
 import functools
 import math
 import optparse
@@ -182,17 +183,28 @@ class NicoCommentsPP(PostProcessor):
             if self._write_json:
                 json_subtitles[f"{key}-raw"] = {"ext": "json", "data": raw.to_json(info["id"], language)}
 
-        other_subtitles = {lang: value for lang, value in requested_subtitles.items() if lang != JSON_SUBTITLE_LANG}
-        info["requested_subtitles"] = {**comment_subtitles, **other_subtitles, **json_subtitles}
+        # An earlier NicoComments postprocessor can have added the same languages, and the later options win.
+        replaced = {JSON_SUBTITLE_LANG, *comment_subtitles, *(f"{key}-raw" for key in comment_subtitles)}
+        other_subtitles = {lang: value for lang, value in requested_subtitles.items() if lang not in replaced}
+        comment_keys = {f"{language}-comments" for language in LANGUAGE_NAMES}
+        earlier_comments = {key: value for key, value in requested_subtitles.items() if key in comment_keys}
+        # The earlier comments come first so that the tracks follow the order of the postprocessors.
+        info["requested_subtitles"] = {**earlier_comments, **comment_subtitles, **other_subtitles, **json_subtitles}
         if json_subtitles and self._embeds_subtitles():
             info.setdefault(JSON_SUBTITLES_KEY, []).extend(json_subtitles)
-        info.setdefault(EMBEDDING_KEY, []).append(
+        track_names = frozenset(subtitle["name"] for subtitle in comment_subtitles.values())
+        info[EMBEDDING_KEY] = [
+            *(
+                dataclasses.replace(embedding, track_names=embedding.track_names - track_names)
+                for embedding in info.get(EMBEDDING_KEY, [])
+                if embedding.track_names - track_names
+            ),
             CommentEmbedding(
-                frozenset(subtitle["name"] for subtitle in comment_subtitles.values()),
+                track_names,
                 {font: frozenset(chars) for font, chars in font_chars.items()} if self._embed_fonts else {},
                 self._default_track,
-            )
-        )
+            ),
+        ]
         attach_postprocessors(self._downloader)
         return [], info
 

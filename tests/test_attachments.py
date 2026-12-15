@@ -280,6 +280,17 @@ def test_embeddings_of_several_postprocessors_are_combined(ydl, tmp_path, fake_f
 
 
 @requires_ffmpeg
+def test_first_track_in_the_file_becomes_default_in_any_order_of_the_embeddings(ydl, tmp_path):
+    info = downloaded_video(ydl, tmp_path, "mkv")
+    info[EMBEDDING_KEY] = [
+        CommentEmbedding(frozenset({"English"}), {}, True),
+        CommentEmbedding(frozenset({"Japanese comments"}), {}, True),
+    ]
+    NicoCommentFontsPP(ydl).run(info)
+    assert default_dispositions(info) == [1, 0]
+
+
+@requires_ffmpeg
 def test_fonts_are_not_attached_twice_when_the_subtitles_are_embedded_again(ydl, tmp_path, fake_fonts):
     info = downloaded_video(ydl, tmp_path, "mkv")
     run_fonts_pp(ydl, info, fake_fonts)

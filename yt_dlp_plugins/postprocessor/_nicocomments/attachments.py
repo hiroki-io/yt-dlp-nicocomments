@@ -95,7 +95,7 @@ class NicoCommentFontsPP(FFmpegPostProcessor):
         attaching = bool(fonts) and attachable
         if fonts and not attaching:
             self.report_warning("The fonts are not attached because the comments are not ASS subtitles in an MKV file")
-        default_index = next((indexes[0] for embedding, indexes in tracks if embedding.default), None)
+        default_index = min((indexes[0] for embedding, indexes in tracks if embedding.default), default=None)
         if not attaching and default_index is None:
             return [], info
         opts = []
