@@ -1,3 +1,4 @@
+import math
 import unicodedata
 from dataclasses import dataclass
 
@@ -32,6 +33,15 @@ class Viewport:
             return cls((STAGE_WIDTH - width) / 2, 0.0, width, STAGE_HEIGHT)
         height = STAGE_WIDTH / aspect
         return cls(0.0, (STAGE_HEIGHT - height) / 2, STAGE_WIDTH, height)
+
+
+@dataclass(frozen=True)
+class Section:
+    start_ms: float = 0.0
+    end_ms: float = math.inf
+
+
+WHOLE_VIDEO = Section()
 
 
 def ass_font_size(face: Face, em: float) -> float:
@@ -102,11 +112,16 @@ def comment_opacity(chat: Chat, translucent: bool) -> float:
 
 
 def slot_events(
-    slot: Slot, viewport: Viewport, video_scale: float, ass_layer: int, opacity: float
+    slot: Slot,
+    viewport: Viewport,
+    video_scale: float,
+    ass_layer: int,
+    opacity: float,
+    section: Section = WHOLE_VIDEO,
 ) -> tuple[list[str], dict[FontFile, set[str]]]:
     # The official player draws the comments of the previous frame and updates them after that.
-    start_cs = round((slot.shown_ms + FRAME_MS) / 10)
-    end_cs = round((slot.hidden_ms + FRAME_MS) / 10)
+    start_cs = max(0, round((slot.shown_ms + FRAME_MS - section.start_ms) / 10))
+    end_cs = round((min(slot.hidden_ms + FRAME_MS, section.end_ms) - section.start_ms) / 10)
     if end_cs <= start_cs:
         return [], {}
     chat = slot.chat
@@ -117,8 +132,9 @@ def slot_events(
         f"\\c{ass_color(chat.color)}\\3c{ass_color(border)}"
         f"\\1a{ass_alpha(opacity)}\\3a{ass_alpha(STROKE_OPACITY * opacity)}"
     )
-    x0 = (slot.screen_x_at(start_cs * 10 - FRAME_MS) + slot.text_offset_x - viewport.x) * video_scale
-    x1 = (slot.screen_x_at(end_cs * 10 - FRAME_MS) + slot.text_offset_x - viewport.x) * video_scale
+    offset_ms = section.start_ms - FRAME_MS
+    x0 = (slot.screen_x_at(start_cs * 10 + offset_ms) + slot.text_offset_x - viewport.x) * video_scale
+    x1 = (slot.screen_x_at(end_cs * 10 + offset_ms) + slot.text_offset_x - viewport.x) * video_scale
 
     events = []
     chars: dict[FontFile, set[str]] = {}
@@ -175,7 +191,12 @@ def paint_order(slots: list[Slot]) -> list[Slot]:
 
 
 def build_ass(
-    layers: list[SlotLayer], width: int, height: int, opacity: float, language: str
+    layers: list[SlotLayer],
+    width: int,
+    height: int,
+    opacity: float,
+    language: str,
+    section: Section = WHOLE_VIDEO,
 ) -> tuple[str, dict[FontFile, set[str]]]:
     viewport = Viewport.for_video(width, height)
     video_scale = height / viewport.height
@@ -185,7 +206,9 @@ def build_ass(
     for layer in sorted(layers, key=lambda layer: layer.index, reverse=True):
         for slot in paint_order(layer.slots):
             slot_opacity = comment_opacity(slot.chat, layer.translucent) * opacity
-            new_events, new_chars = slot_events(slot, viewport, video_scale, top_index - layer.index, slot_opacity)
+            new_events, new_chars = slot_events(
+                slot, viewport, video_scale, top_index - layer.index, slot_opacity, section
+            )
             events += new_events
             add_font_chars(chars, new_chars)
     return ass_header(width, height, language) + "\n".join(events) + "\n", chars

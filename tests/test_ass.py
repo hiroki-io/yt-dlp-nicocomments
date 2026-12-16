@@ -4,6 +4,7 @@ import pytest
 from conftest import make_chat
 
 from yt_dlp_plugins.postprocessor._nicocomments.ass import (
+    Section,
     Viewport,
     ass_color,
     ass_escape,
@@ -90,6 +91,31 @@ def test_moving_comment_x_matches_x_one_frame_before_the_event_times():
     assert x1 == pytest.approx(slot.x_at(6020 - FRAME_MS) + slot.text_offset_x, abs=0.01)
     assert x0 > slot.initial_x + slot.text_offset_x
     assert y0 == y1
+
+
+def move_x(event):
+    match = re.search(r"\\move\(([^,]+),[^,]+,([^,]+),", event)
+    assert match
+    return float(match[1]), float(match[2])
+
+
+@pytest.mark.parametrize(
+    ("section", "times", "ms"),
+    [
+        (Section(500, 9000), "0:00:00.52,0:00:05.52", (1020, 6020)),
+        (Section(2000, 4000), "0:00:00.00,0:00:02.00", (2000, 4000)),
+    ],
+)
+def test_events_are_moved_and_cut_to_the_section(section, times, ms):
+    slot = make_slot(shown_ms=1000, hidden_ms=6000)
+    (event,), _ = slot_events(slot, STAGE, 1.0, 0, 1.0, section)
+    assert event.startswith(f"Dialogue: 0,{times},")
+    assert move_x(event) == pytest.approx([slot.x_at(t - FRAME_MS) + slot.text_offset_x for t in ms], abs=0.01)
+
+
+@pytest.mark.parametrize("section", [Section(7000), Section(0, 900)])
+def test_events_outside_the_section_are_removed(section):
+    assert slot_events(make_slot(shown_ms=1000, hidden_ms=6000), STAGE, 1.0, 0, 1.0, section) == ([], {})
 
 
 def test_slot_events_skip_blank_lines():

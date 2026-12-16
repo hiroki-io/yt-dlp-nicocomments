@@ -10,7 +10,7 @@ from yt_dlp.postprocessor.common import PostProcessor
 from yt_dlp.utils import PostProcessingError
 
 from ._nicocomments.api import WATCH_API_LANGUAGES, CommentAPIError, fetch_comments, is_logged_in
-from ._nicocomments.ass import build_ass
+from ._nicocomments.ass import Section, build_ass
 from ._nicocomments.attachments import (
     ASS_CONTAINER,
     EMBEDDING_KEY,
@@ -95,6 +95,12 @@ def parse_languages_option(value: str | list[str] | tuple[str, ...]) -> list[str
     return list(dict.fromkeys(languages))
 
 
+def video_section(info: dict) -> Section:
+    # yt-dlp sets these fields with --download-sections.
+    start, end = info.get("section_start"), info.get("section_end")
+    return Section(start * 1000 if start else 0.0, end * 1000 if end else math.inf)
+
+
 class NicoCommentsPP(PostProcessor):
     _downloader: "YoutubeDL"
 
@@ -166,6 +172,7 @@ class NicoCommentsPP(PostProcessor):
             raise PostProcessingError(str(e)) from e
 
         content_length_ms = self._content_length_ms(info)
+        section = video_section(info)
         comment_subtitles = {}
         json_subtitles = {}
         font_chars: dict[FontFile, set[str]] = {}
@@ -177,7 +184,7 @@ class NicoCommentsPP(PostProcessor):
             key = f"{language}-comments"
             name = f"{LANGUAGE_NAMES[language]} comments"
             self.to_screen(f"Laid out {sum(len(slot_layer.slots) for slot_layer in slot_layers)} {name}")  # pyright: ignore[reportCallIssue]
-            data, used_chars = build_ass(slot_layers, width, height, self._opacity, language)
+            data, used_chars = build_ass(slot_layers, width, height, self._opacity, language, section)
             add_font_chars(font_chars, used_chars)
             comment_subtitles[key] = {"ext": "ass", "name": name, "data": data}
             if self._write_json:

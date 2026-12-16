@@ -1,4 +1,5 @@
 import json
+import math
 import optparse
 from datetime import UTC, datetime
 
@@ -9,6 +10,7 @@ from yt_dlp.networking.exceptions import TransportError
 from yt_dlp_plugins.postprocessor import nicocomments
 from yt_dlp_plugins.postprocessor._nicocomments import font_files, fonts
 from yt_dlp_plugins.postprocessor._nicocomments.api import RawComments
+from yt_dlp_plugins.postprocessor._nicocomments.ass import Section
 from yt_dlp_plugins.postprocessor._nicocomments.attachments import (
     EMBEDDING_KEY,
     JSON_SUBTITLES_KEY,
@@ -276,6 +278,21 @@ def test_merge_output_format_keeps_the_extension(fake_fonts_and_comments):
     assert ydl.warnings == ["Comments can lose their layout because mp4 cannot hold ASS subtitles"]
 
 
+@pytest.mark.parametrize(
+    ("fields", "expected"),
+    [
+        ({}, Section(0, math.inf)),
+        ({"section_start": 60, "section_end": 90.5}, Section(60000, 90500)),
+        ({"section_start": 60, "section_end": None}, Section(60000, math.inf)),
+    ],
+)
+def test_comments_are_limited_to_the_downloaded_section(fake_fonts_and_comments, monkeypatch, fields, expected):
+    sections = []
+    monkeypatch.setattr(nicocomments, "build_ass", lambda *args: sections.append(args[5]) or ("", {}))
+    NicoCommentsPP(downloader()).run(video_info(**fields))
+    assert sections == [expected]
+
+
 def test_content_length_is_rounded_down():
     ydl = FakeDownloader([b"#EXTINF:10.0,\na.ts\n#EXTINF:5.0006,\nb.ts\n"])
     info = video_info(requested_formats=None, url="https://example.com/v.m3u8", protocol="m3u8_native")
@@ -356,7 +373,7 @@ def test_comment_tracks_follow_the_order_of_the_postprocessors(fake_fonts_and_co
 
 
 def test_later_postprocessor_replaces_the_comments_of_the_same_language(fake_fonts_and_comments, monkeypatch):
-    monkeypatch.setattr(nicocomments, "build_ass", lambda layers, width, height, opacity, language: (str(opacity), {}))
+    monkeypatch.setattr(nicocomments, "build_ass", lambda *args: (str(args[3]), {}))
     ydl = downloader()
     info = video_info()
     NicoCommentsPP(ydl, lang="ja,en", opacity="1", writejson="true").run(info)
