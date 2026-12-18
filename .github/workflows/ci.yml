@@ -68,7 +68,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       REQUIRE_LIBASS: "1"
-      REQUIRE_MPV: ${{ matrix.os == 'ubuntu-latest' && '1' || '0' }}
+      REQUIRE_MPV: ${{ matrix.os != 'windows-latest' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -81,10 +81,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg mpv
-      - name: Install FFmpeg
+      - name: Install FFmpeg and mpv
         if: runner.os == 'macOS'
         run: |
-          brew install ffmpeg-full
+          brew install ffmpeg-full mpv
           echo "$(brew --prefix ffmpeg-full)/bin" >> "$GITHUB_PATH"
       - name: Install FFmpeg
         if: runner.os == 'Windows'
