@@ -1,1 +1,0 @@
-- Remove the temporary comment files when mpv quits while the comments load
