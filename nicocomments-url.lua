@@ -47,6 +47,7 @@ local instance_token = {}
 local instance = tostring(instance_token):match("(%x+)$") or "0"
 local job
 local job_count = 0
+local running_jobs = {}
 local leftover_files = {}
 
 local function is_absolute(path)
@@ -243,6 +244,7 @@ local function run_ytdl(started, paths, index, args)
             mp.msg.warn("Cannot run yt-dlp: " .. table.concat(paths, ", "))
         end
         started.result = result
+        running_jobs[started] = nil
         if started.hook then
             finish(started, started == job)
             started.hook:cont()
@@ -280,6 +282,7 @@ mp.add_hook("on_load", 9, function()
     job_count = job_count + 1
     local started = { prefix = ("%d-%s-%d."):format(utils.getpid(), instance, job_count) }
     job = started
+    running_jobs[started] = true
     remove_files(stale_files())
     -- A later mpv process can get the ID of the process that left the files.
     remove_files(written_files(started.prefix))
@@ -348,4 +351,10 @@ local function remove_leftover_files()
 end
 
 mp.register_event("end-file", remove_leftover_files)
-mp.register_event("shutdown", remove_leftover_files)
+mp.register_event("shutdown", function()
+    -- The script stops before mpv reports the result of a yt-dlp process that is still running.
+    for running in pairs(running_jobs) do
+        remove_files(written_files(running.prefix))
+    end
+    remove_leftover_files()
+end)
