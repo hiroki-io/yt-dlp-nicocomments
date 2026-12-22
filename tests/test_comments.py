@@ -94,7 +94,7 @@ def test_color_value(command, expected):
 
 
 def test_parse_splits_lines_and_replaces_tabs():
-    assert chat(body="a\tb\r\nc\rd\ne").lines == ["a  b", "c", "d", "e"]
+    assert chat(body="a\tb\r\nc\rd\ne").lines == ["a\u2003\u2003b", "c", "d", "e"]
 
 
 def test_parse_ignores_at_commands_that_are_not_positive():

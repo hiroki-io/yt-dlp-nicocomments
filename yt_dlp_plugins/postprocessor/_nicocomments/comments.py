@@ -126,12 +126,14 @@ class Chat:
                 seconds = float(m[1])
                 if seconds > 0:
                     at = min(seconds, MAX_AT_SECONDS)
+        # The official player replaces a tab with two EM SPACE characters, not with U+0020.
+        text = body.replace("\t", "\u2003\u2003")
         return cls(
             no=no,
             vpos_ms=vpos_ms,
             is_owner=is_owner,
             score=score,
-            lines=LINE_BREAK.split(body.replace("\t", "  ")),
+            lines=LINE_BREAK.split(text),
             full="full" in commands,
             ender="ender" in commands,
             invisible="invisible" in commands,
